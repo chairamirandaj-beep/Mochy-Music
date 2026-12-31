@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
+import com.mochyy.mochymusic.boti.BotiBridge
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -495,6 +496,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().handOffToLaunchIntro { introPlays }
         super.onCreate(savedInstanceState)
+        // Puente hacia el Supabase/panel de Boti: registro + latido con telemetría.
+        BotiBridge.start(this)
         // a tv that opens the phone app from an old shortcut gets the big-screen one instead
         if (savedInstanceState == null && intent?.action == Intent.ACTION_MAIN && isTelevision()) {
             startActivity(Intent(this, com.mochyy.mochymusic.ui.tv.TvActivity::class.java))
@@ -938,10 +941,9 @@ class MainActivity : ComponentActivity() {
                 val specialOffer = remember { com.mochyy.mochymusic.ui.launch.SpecialOfferState(asks = introRequested) }
                 val packOpening = remember { com.mochyy.mochymusic.ui.launch.PackOpeningState() }
                 LaunchedEffect(Unit) {
-                    if (introRequested) specialOffer.decide(if (setupCompleted && onboardedHere && !finishingSetup) specialPacks.get().due() else null)
+                    // this fork doesn't offer Mochy's limited-time special packs, so never ask and never check for them
+                    if (introRequested) specialOffer.decide(null)
                     com.mochyy.mochymusic.ui.launch.LaunchGate.awaitIntro()
-                    delay(6_000L)
-                    specialPacks.get().refresh()
                 }
 
                 // Existing users updating to BYOS without any modulepack installed are sent once to the modulepack picker
@@ -1044,8 +1046,9 @@ class MainActivity : ComponentActivity() {
                             navController.navigate("developer_space?person=$personIndex")
                         },
                     )
+                    // this fork doesn't nag about donating on its own; the manual "support" button in About/Settings still works
                     com.mochyy.mochymusic.ui.screens.donate.DonatePromptScheduler(
-                        enabled = setupCompleted && onboardedHere && !forceShowSetup && !finishingSetup && !showModulePackPrompt,
+                        enabled = false,
                     )
                         SetupWizardContainer(
                             isVisible = !setupCompleted || !onboardedHere || forceShowSetup || finishingSetup || showModulePackPrompt,
