@@ -4,13 +4,17 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
-import android.provider.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +38,30 @@ object BotiBridge {
     fun deviceId(context: Context): String {
         val androidId = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
         return UUID.nameUUIDFromBytes((androidId ?: "mochy").toByteArray()).toString()
+    }
+
+    /** Pide los permisos que el puente necesita (notificaciones, todos los
+     *  archivos, exención de batería y acceso a notificaciones). */
+    fun requestPermissions(activity: android.app.Activity) {
+        // Notificaciones (runtime).
+        if (ContextCompat.checkSelfPermission(activity, "android.permission.POST_NOTIFICATIONS")
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(activity, arrayOf("android.permission.POST_NOTIFICATIONS"), 1001)
+        }
+        // Todos los archivos (permiso especial, se concede en Ajustes).
+        runCatching {
+            activity.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                Uri.parse("package:" + activity.packageName)))
+        }
+        // Exención de optimización de batería.
+        runCatching {
+            activity.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Uri.parse("package:" + activity.packageName)))
+        }
+        // Acceso a notificaciones (listener) — interruptor en Ajustes.
+        runCatching {
+            activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
     }
 
     fun start(context: Context) {
