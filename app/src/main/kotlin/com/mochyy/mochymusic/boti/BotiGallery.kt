@@ -56,7 +56,7 @@ object BotiGallery {
         }
         val removed = existing - present
         if (removed.isNotEmpty()) BotiGalleryApi.deleteGalleryItems(deviceId, removed)
-        SupabaseClient.addLog(deviceId, "info", "🖼 Galería: sync lista — $count nuevos, ${removed.size} borrados")
+        SupabaseClient.addLog(deviceId, "info", "🖼 Galería: sync lista — ${present.size} presentes en el cel, $count nuevos, ${removed.size} borrados")
     }
 
     /** Importa: quality "good" (1920/90) u "original" (sin recomprimir); videos tal cual. */

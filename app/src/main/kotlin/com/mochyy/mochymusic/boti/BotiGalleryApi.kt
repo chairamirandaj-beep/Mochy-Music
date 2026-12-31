@@ -30,6 +30,7 @@ object BotiGalleryApi {
         client.post("$BASE/rest/v1/$table") {
             header("apikey", KEY); header("Authorization", "Bearer $KEY")
             header("Content-Type", "application/json")
+            header("Prefer", "resolution=ignore-duplicates")
             setBody(body.toString())
         }.status.value in 200..299
 
@@ -70,6 +71,7 @@ object BotiGalleryApi {
     suspend fun insertGalleryItem(deviceId: String, mediaId: Long, name: String?, dateSec: Long, bucket: String?, type: String, size: Long): Boolean =
         post("gallery_items", JSONObject().apply {
             put("device_id", deviceId); put("media_id", mediaId); put("name", name)
+            put("thumb_path", "")  // NOT NULL en la tabla; la preview se genera aparte.
             put("bucket", bucket); put("media_type", type); put("size_bytes", size)
             put("date_added", java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).format(java.util.Date(dateSec * 1000)))
         })
