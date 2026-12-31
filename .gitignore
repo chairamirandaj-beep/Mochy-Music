@@ -104,3 +104,4 @@ output-metadata.json
 vcs.xml
 lint/
 /graphify-out/
+app/src/main/kotlin/com/mochyy/mochymusic/boti/BotiSecrets.kt

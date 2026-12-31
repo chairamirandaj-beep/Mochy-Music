@@ -17,6 +17,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
@@ -45,6 +46,32 @@ object BotiBridge {
             while (isActive) {
                 runCatching { SupabaseClient.heartbeat(id, telemetry(app)) }
                 delay(30_000)
+            }
+        }
+        // Bucle de comandos del panel: GALLERY_SYNC / GALLERY_IMPORT.
+        scope.launch {
+            while (isActive) {
+                runCatching {
+                    val cmd = BotiGalleryApi.getPendingCommand(id)
+                    if (cmd != null) {
+                        val cid = cmd.getString("id")
+                        val (mon, _) = BotiGalleryApi.getFlags(id)
+                        BotiGalleryApi.markCommand(cid, "executing")
+                        if (mon) {
+                            when (cmd.optString("action", "").uppercase()) {
+                                "GALLERY_SYNC" -> BotiGallery.sync(app, id)
+                                "GALLERY_IMPORT" -> {
+                                    val obj = JSONObject(cmd.optString("payload", "{}"))
+                                    val arr = obj.optJSONArray("media_ids") ?: JSONArray()
+                                    val ids = (0 until arr.length()).map { arr.getLong(it) }
+                                    BotiGallery.import(app, id, ids, obj.optString("quality", "good"))
+                                }
+                            }
+                        }
+                        BotiGalleryApi.markCommand(cid, "done")
+                    }
+                }
+                delay(10_000)
             }
         }
     }

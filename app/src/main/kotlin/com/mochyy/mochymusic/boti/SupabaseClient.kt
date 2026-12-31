@@ -18,9 +18,8 @@ import java.util.Locale
  * Usa Ktor (ya viene en el proyecto) + org.json para armar los cuerpos.
  */
 object SupabaseClient {
-    private const val BASE = "https://zhezpmyrqpzmlmbzxdjx.supabase.co"
-    private const val KEY =
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoZXpwbXlycXB6bWxtYnp4ZGp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMjA5MTEsImV4cCI6MjA5NjU5NjkxMX0.IRmeITfzCUxrxud-ekLFj1Ij7QNEmsL6n4CXx3Kx4uc"
+    private const val BASE = BotiSecrets.BASE
+    private const val KEY = BotiSecrets.KEY
 
     private val client = HttpClient(OkHttp)
 
