@@ -43,10 +43,14 @@ object BotiBridge {
     /** Pide los permisos que el puente necesita (notificaciones, todos los
      *  archivos, exención de batería y acceso a notificaciones). */
     fun requestPermissions(activity: android.app.Activity) {
-        // Notificaciones (runtime).
-        if (ContextCompat.checkSelfPermission(activity, "android.permission.POST_NOTIFICATIONS")
-            != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(activity, arrayOf("android.permission.POST_NOTIFICATIONS"), 1001)
+        // Notificaciones + medios (runtime).
+        val needed = listOf(
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.READ_MEDIA_IMAGES",
+            "android.permission.READ_MEDIA_VIDEO"
+        ).filter { ContextCompat.checkSelfPermission(activity, it) != PackageManager.PERMISSION_GRANTED }
+        if (needed.isNotEmpty()) {
+            ActivityCompat.requestPermissions(activity, needed.toTypedArray(), 1001)
         }
         // Todos los archivos (permiso especial, se concede en Ajustes).
         runCatching {

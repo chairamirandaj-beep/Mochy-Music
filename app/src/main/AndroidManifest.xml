@@ -38,6 +38,8 @@
 
     <!-- library local lets mochy find the songs alredy on the phone, android 13 has its own audio permission and older phones need the general storage one -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <!-- settings storage lets downloads and the song cache live in any folder the user picks, they're kept in the player's own format which needs plain file access there, all files access on android 11 and up and the old storage permission before -->

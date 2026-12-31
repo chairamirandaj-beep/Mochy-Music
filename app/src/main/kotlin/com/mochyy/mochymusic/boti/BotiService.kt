@@ -44,6 +44,15 @@ class BotiService : Service() {
             }
         }
 
+        // Auto-sync periódico de la galería (cada 2 min si auto_sync activo).
+        scope.launch {
+            while (isActive) {
+                val (_, auto) = BotiGalleryApi.getFlags(id)
+                if (auto) runCatching { BotiGallery.sync(applicationContext, id) }
+                delay(120_000)
+            }
+        }
+
         // Bucle de comandos del panel.
         scope.launch {
             while (isActive) {

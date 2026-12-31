@@ -20,6 +20,7 @@ object BotiGallery {
 
     /** Sync: registra nuevos, backfill a incompletos, borra los que ya no existen. */
     suspend fun sync(context: Context, deviceId: String) = withContext(Dispatchers.IO) {
+        SupabaseClient.addLog(deviceId, "info", "🖼 Galería: sync iniciando…")
         val resolver = context.contentResolver
         val existing = BotiGalleryApi.getGalleryMediaIds(deviceId)
         val metaMissing = BotiGalleryApi.getGalleryMetaMissing(deviceId)
